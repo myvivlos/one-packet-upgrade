@@ -3,7 +3,9 @@
 Writes the fixed single-sentence instant-noodle upgrade entry as UTF-8 bytes
 without a trailing newline to ``$MAKEFUN_OUTPUT_DIR/entry.txt`` (default
 ``/output/entry.txt``). Set ``MAKEFUN_VERBOSE=1`` to print character count,
-byte count, and SHA-256 digest of the written file.
+byte count, and SHA-256 digest of the written file. Set ``MAKEFUN_VERIFY=1``
+to re-read the written file and check its SHA-256 digest against
+``EXPECTED_SHA256``.
 """
 
 import hashlib
