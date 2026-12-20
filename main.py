@@ -13,6 +13,7 @@ from pathlib import Path
 NOODLE_SENTENCE = "Crack an egg into the simmering broth, cover for two minutes, then break the yolk into the noodles for a golden, silky sauce that clings to every strand."
 CHAR_LIMITS: tuple[int, int] = (1, 180)
 OUTPUT_FILENAME = "entry.txt"
+EXPECTED_SHA256 = "0921a8118dfa2a41bf6c89dcef3707f5e727be810614ea12465bf9aaff59162c"
 
 
 def build_entry(text: str | None = None) -> str:
@@ -60,14 +61,21 @@ def write_entry(out_dir: str | Path) -> Path:
 
 
 def main() -> None:
-    """Read environment settings, write the entry file, and optionally print diagnostics."""
+    """Read environment settings, write the entry file, and optionally verify or print diagnostics."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     output_path = write_entry(out_dir)
-    if os.environ.get("MAKEFUN_VERBOSE") == "1":
+    verify = os.environ.get("MAKEFUN_VERIFY") == "1"
+    verbose = os.environ.get("MAKEFUN_VERBOSE") == "1"
+    if verify or verbose:
         raw = output_path.read_bytes()
-        text = raw.decode("utf-8")
         digest = hashlib.sha256(raw).hexdigest()
-        print(f"chars={len(text)} bytes={len(raw)} sha256={digest}")
+        if verify and digest != EXPECTED_SHA256:
+            raise SystemExit(
+                f"Verification failed: expected sha256 {EXPECTED_SHA256}, got {digest}."
+            )
+        if verbose:
+            text = raw.decode("utf-8")
+            print(f"chars={len(text)} bytes={len(raw)} sha256={digest}")
 
 
 if __name__ == "__main__":
